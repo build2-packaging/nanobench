@@ -29,7 +29,9 @@ src_pfx_src = [dir_path] $src_root/src/
 cxx.poptions =+ "-I$out_pfx_src" "-I$src_pfx_src" \
                 "-I$out_pfx_inc" "-I$src_pfx_inc"
 
-# Silence some warnings
+# Clang targeting Windows takes the MSVC code paths in nanobench.h and warns
+# about its #pragma optimize and std::getenv() use.
+#
 if ($cxx.target.class == 'windows' && $cxx.id == 'clang')
 {
   cxx.coptions += -Wno-ignored-pragma-optimize -Wno-deprecated-declarations
