@@ -10,11 +10,14 @@ include $pub
 
 pub_hdrs = $($pub/ pub_hdrs)
 
-lib{nanobench}: $pub/{$pub_hdrs}
+lib{nanobench}: libul{nanobench}: $pub/{$pub_hdrs}
 
 # Private headers and sources as well as dependencies.
 #
-lib{nanobench}: libul{nanobench}: {hxx cxx}{**} $impl_libs $intf_libs
+libul{nanobench}: {hxx cxx}{**} $impl_libs $intf_libs
+
+libs{nanobench}: def{nanobench}: include = ($cxx.target.system == 'win32-msvc')
+def{nanobench}: libul{nanobench}
 
 # Build options.
 #
@@ -32,23 +35,20 @@ if ($cxx.target.class == 'windows' && $cxx.id == 'clang')
   cxx.coptions += -Wno-ignored-pragma-optimize -Wno-deprecated-declarations
 }
 
-# Export options.
-#
-libs{nanobench}: def{nanobench}: include = ($cxx.target.system == 'win32-msvc')
-def{nanobench}: libul{nanobench}
-
 if ($cxx.target.system == 'mingw32')
   cxx.loptions += -Wl,--export-all-symbols
 
+# Export options.
+#
 lib{nanobench}:
 {
   cxx.export.poptions = "-I$out_pfx_inc" "-I$src_pfx_inc"
   cxx.export.libs = $intf_libs
 }
 
-# For pre-releases use the complete version to make sure they cannot be used
-# in place of another pre-release or the final version. See the version module
-# for details on the version.* variable values.
+# For pre-releases use the complete version to make sure they cannot
+# be used in place of another pre-release or the final version. See
+# the version module for details on the version.* variable values.
 #
 if $version.pre_release
   lib{nanobench}: bin.lib.version = "-$version.project_id"
